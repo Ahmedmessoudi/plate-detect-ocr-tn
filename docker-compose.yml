@@ -1,0 +1,46 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "8008:8008"                         # match ALPR_API_URL port
+    environment:
+      MOCK_MODELS: ${MOCK_MODELS:-false}
+      OCR_BACKEND: ${OCR_BACKEND:-tesseract}
+      TESSERACT_LANGUAGES: ${TESSERACT_LANGUAGES:-ara+eng}
+      TESSERACT_CMD: ""                     # inside container, tesseract is on PATH
+      DATABASE_URL: "sqlite:///./data/alpr.db"
+      VEHICLE_MODEL_PATH: "models/vehicle_detector.pt"
+      PLATE_MODEL_PATH: "models/plate_detector.pt"
+      ENHANCEMENT_CONFIG_PATH: "models/enhancement_config.json"
+      VEHICLE_CONF: ${VEHICLE_CONF:-0.25}
+      PLATE_CONF: ${PLATE_CONF:-0.20}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
+      ALERT_COOLDOWN_SECONDS: ${ALERT_COOLDOWN_SECONDS:-60}
+      API_KEY: ${API_KEY:-change-me}
+    volumes:
+      - ./data:/app/data                    # persistent DB, annotated images, crops, frames
+      - ./models:/app/models:ro             # model weights (read-only)
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8008/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s                     # give models time to load
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "7860:7860"
+    environment:
+      ALPR_API_URL: "http://backend:8008"   # docker service name, NOT 127.0.0.1
+      GRADIO_SERVER_NAME: "0.0.0.0"
+      GRADIO_SERVER_PORT: "7860"
+    depends_on:
+      backend:
+        condition: service_healthy          # wait for backend health-check to pass
+    restart: unless-stopped

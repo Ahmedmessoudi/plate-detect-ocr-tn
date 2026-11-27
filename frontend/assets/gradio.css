@@ -1,0 +1,365 @@
+/* CVision ALPR - Enterprise & Academic Design System */
+
+:root {
+  color-scheme: light;
+  --cv-bg: #f8fafc;
+  --cv-panel: #ffffff;
+  --cv-panel-soft: #f1f5f9;
+  --cv-panel-hover: #f8fafc;
+  --cv-text: #0f172a;
+  --cv-text-muted: #475569;
+  --cv-border: #e2e8f0;
+  --cv-border-light: #f1f5f9;
+  
+  --cv-primary: #1e40af;
+  --cv-primary-light: #3b82f6;
+  --cv-primary-bg: #eff6ff;
+  --cv-primary-hover: #1d4ed8;
+
+  --cv-danger: #dc2626;
+  --cv-danger-bg: #fef2f2;
+  --cv-danger-border: #fca5a5;
+  --cv-danger-text: #991b1b;
+
+  --cv-success: #16a34a;
+  --cv-success-bg: #f0fdf4;
+  --cv-success-border: #86efac;
+  --cv-success-text: #166534;
+
+  --cv-warning: #d97706;
+  --cv-warning-bg: #fffbeb;
+  --cv-warning-border: #fde68a;
+  --cv-warning-text: #92400e;
+
+  --cv-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --cv-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --cv-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --cv-radius: 12px;
+  --cv-radius-sm: 8px;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --cv-bg: #0b0f19;
+  --cv-panel: #111827;
+  --cv-panel-soft: #1f2937;
+  --cv-panel-hover: #1e293b;
+  --cv-text: #f9fafb;
+  --cv-text-muted: #9ca3af;
+  --cv-border: #374151;
+  --cv-border-light: #1f2937;
+
+  --cv-primary: #3b82f6;
+  --cv-primary-light: #60a5fa;
+  --cv-primary-bg: #1e293b;
+  --cv-primary-hover: #2563eb;
+
+  --cv-danger: #ef4444;
+  --cv-danger-bg: #450a0a;
+  --cv-danger-border: #7f1d1d;
+  --cv-danger-text: #fecaca;
+
+  --cv-success: #22c55e;
+  --cv-success-bg: #052e16;
+  --cv-success-border: #14532d;
+  --cv-success-text: #bbf7d0;
+
+  --cv-warning: #f59e0b;
+  --cv-warning-bg: #451a03;
+  --cv-warning-border: #78350f;
+  --cv-warning-text: #fde68a;
+
+  --cv-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.5);
+  --cv-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.4);
+  --cv-shadow-lg: 0 10px 25px -3px rgb(0 0 0 / 0.6);
+}
+
+body, html {
+  background-color: var(--cv-bg) !important;
+  color: var(--cv-text) !important;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+}
+
+.gradio-container {
+  max-width: 1480px !important;
+  margin: 0 auto !important;
+  padding: 1rem 1.25rem !important;
+}
+
+/* ----------------------------------------------------
+   TOP BAR: ICONIC BRANDING (TOP-LEFT)
+   ---------------------------------------------------- */
+.cv-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  margin-bottom: 0.75rem;
+}
+
+.cv-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cv-logo-icon {
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+  color: #ffffff;
+  font-size: 1.4rem;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(30, 64, 175, 0.3);
+}
+
+.cv-brand-name {
+  font-size: 1.65rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--cv-text);
+  line-height: 1;
+}
+
+.cv-brand-tag {
+  background: var(--cv-panel-soft);
+  color: var(--cv-primary);
+  border: 1px solid var(--cv-border);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.25rem 0.6rem;
+  border-radius: 9999px;
+  margin-left: 0.25rem;
+}
+
+/* ----------------------------------------------------
+   TOP-NAVBAR TABS (HORIZONTAL PILL NAVIGATION)
+   ---------------------------------------------------- */
+.main-navbar-tabs > .tab-nav {
+  background: var(--cv-panel) !important;
+  border: 1px solid var(--cv-border) !important;
+  border-radius: 12px !important;
+  padding: 0.4rem !important;
+  display: flex !important;
+  gap: 0.4rem !important;
+  box-shadow: var(--cv-shadow-sm) !important;
+  margin-bottom: 1rem !important;
+}
+
+.main-navbar-tabs > .tab-nav > button {
+  border-radius: 8px !important;
+  padding: 0.65rem 1.15rem !important;
+  font-weight: 600 !important;
+  font-size: 0.95rem !important;
+  color: var(--cv-text-muted) !important;
+  border: none !important;
+  background: transparent !important;
+  transition: all 0.15s ease-in-out !important;
+}
+
+.main-navbar-tabs > .tab-nav > button:hover {
+  background: var(--cv-panel-soft) !important;
+  color: var(--cv-text) !important;
+}
+
+.main-navbar-tabs > .tab-nav > button.selected {
+  background: linear-gradient(135deg, var(--cv-primary) 0%, var(--cv-primary-light) 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 10px rgba(30, 64, 175, 0.25) !important;
+}
+
+/* Status Banner */
+.status {
+  padding: 0.65rem 1rem;
+  border-radius: var(--cv-radius-sm);
+  border: 1px solid var(--cv-border);
+  background: var(--cv-panel);
+  box-shadow: var(--cv-shadow-sm);
+  line-height: 1.4;
+  font-size: 0.88rem;
+  margin-bottom: 0.85rem;
+}
+
+.status strong {
+  font-size: 0.92rem;
+}
+
+.status p {
+  margin: 0.15rem 0 0 0;
+  color: var(--cv-text-muted);
+  font-size: 0.82rem;
+}
+
+.status.ok {
+  border-left: 4px solid var(--cv-success);
+}
+
+.status.warn {
+  border-left: 4px solid var(--cv-warning);
+}
+
+.status.offline {
+  border-left: 4px solid var(--cv-danger);
+}
+
+/* Suspect Alert Banner */
+.alert-band {
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  border-radius: var(--cv-radius-sm);
+  border: 2px solid var(--cv-danger);
+  background: var(--cv-danger-bg);
+  color: var(--cv-danger-text);
+  box-shadow: 0 0 12px rgba(220, 38, 38, 0.2);
+}
+
+.alert-band h3 {
+  margin: 0 0 0.4rem 0;
+  color: var(--cv-danger) !important;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.alert-band p {
+  color: var(--cv-danger-text);
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Vehicle Finding Cards */
+.finding {
+  background: var(--cv-panel);
+  border: 1px solid var(--cv-border);
+  border-radius: var(--cv-radius);
+  padding: 1.1rem 1.35rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--cv-shadow-sm);
+}
+
+.finding-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--cv-border);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.finding-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--cv-text);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge-suspect {
+  background: var(--cv-danger);
+  color: #ffffff;
+}
+
+.badge-ok {
+  background: var(--cv-success-bg);
+  color: var(--cv-success-text);
+  border: 1px solid var(--cv-success-border);
+}
+
+.badge-warning {
+  background: var(--cv-warning-bg);
+  color: var(--cv-warning-text);
+  border: 1px solid var(--cv-warning-border);
+}
+
+.badge-neutral {
+  background: var(--cv-panel-soft);
+  color: var(--cv-text-muted);
+  border: 1px solid var(--cv-border);
+}
+
+/* Plate Large Display */
+.plate-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  background: #000000;
+  color: #ffffff;
+  padding: 0.45rem 1rem;
+  border-radius: 6px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+  font-family: 'Courier New', monospace;
+  font-size: 1.45rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  margin: 0.4rem 0;
+}
+
+/* Grid dl lists */
+.finding dl,
+.alert-band dl {
+  display: grid;
+  grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr);
+  gap: 0.45rem 1rem;
+  margin: 0.6rem 0;
+  font-size: 0.92rem;
+}
+
+.finding dt,
+.alert-band dt {
+  color: var(--cv-text-muted);
+  font-weight: 600;
+}
+
+.finding dd,
+.alert-band dd {
+  margin: 0;
+  color: var(--cv-text);
+  font-weight: 700;
+}
+
+/* Buttons */
+.gradio-container button.primary {
+  background: linear-gradient(135deg, var(--cv-primary) 0%, var(--cv-primary-light) 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  border: none !important;
+  border-radius: var(--cv-radius-sm) !important;
+  box-shadow: var(--cv-shadow-sm) !important;
+  transition: all 0.15s ease-in-out !important;
+}
+
+.gradio-container button.primary:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: var(--cv-shadow) !important;
+}
+
+/* Pipeline Step Cards */
+.pipeline-step-card {
+  background: var(--cv-panel);
+  border: 1px solid var(--cv-border);
+  border-radius: var(--cv-radius-sm);
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.65rem;
+  border-left: 4px solid var(--cv-primary);
+}
+
+.pipeline-step-title {
+  font-weight: 700;
+  color: var(--cv-primary);
+  font-size: 0.92rem;
+  margin-bottom: 0.25rem;
+}

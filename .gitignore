@@ -1,0 +1,85 @@
+# ── Secrets & environment ──────────────────────────────────────────────────────
+.env
+*.env.local
+*.env.production
+
+# ── Python ─────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ── Virtual environments ────────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+backend/.venv/
+frontend/.venv/
+
+# ── Jupyter / IPython ───────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ── Testing & linting caches ────────────────────────────────────────────────────
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ── Model weights (large binary files — store in DVC/LFS or share separately) ──
+# Comment out these lines if you DO want to commit the weights to this repo.
+#models/*.pt
+#models/*.pth
+#models/*.onnx
+#models/*.tflite
+#models/*.bin
+
+# Keep the JSON config (small, text)
+!models/enhancement_config.json
+
+# ── Runtime data (generated at run-time, never commit) ─────────────────────────
+data/annotated/
+data/crops/
+data/frames/
+data/videos/
+data/alpr.db
+data/alpr.db-shm
+data/alpr.db-wal
+
+# ── Gradio / Hugging Face cache ─────────────────────────────────────────────────
+gradio_cached_examples/
+flagged/
+.gradio/
+
+# ── OS junk ─────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*.bak
+*.tmp
+*.swp
+*~
+
+# ── IDE / editor ─────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.code-workspace
+
+# ── Docker ─────────────────────────────────────────────────────────────────────
+# (compose files and Dockerfiles ARE committed)
+
+# ── Misc generated files ────────────────────────────────────────────────────────
+_patch_ui.py
+*.log

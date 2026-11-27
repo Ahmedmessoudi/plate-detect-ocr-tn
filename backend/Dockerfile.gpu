@@ -1,0 +1,37 @@
+FROM pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+
+# ── 1. System dependencies ────────────────────────────────────────────────────
+RUN find /etc/apt -type f \( -name '*.list' -o -name '*.sources' \) \
+    -exec sed -i 's|http://|https://|g' {} + \
+    && apt-get -o Acquire::Retries=3 update \
+    && apt-get install -y --no-install-recommends \
+       libgl1 libglib2.0-0 tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# ── 2. Verify Tesseract language packs ───────────────────────────────────────
+RUN tesseract --list-langs 2>&1 | grep -qx "ara" \
+    && tesseract --list-langs 2>&1 | grep -qx "eng"
+
+# ── 3. Python dependencies ────────────────────────────────────────────────────
+WORKDIR /app
+COPY requirements/base.txt requirements/backend.txt ./requirements/
+# torch is already in the base image; install everything else without re-pulling torch
+RUN pip install --no-cache-dir -r requirements/backend.txt
+
+# ── 4. Application code & assets ─────────────────────────────────────────────
+COPY backend ./backend
+COPY models ./models
+COPY config.yaml .env.example ./
+
+# ── 5. Runtime directories ───────────────────────────────────────────────────
+RUN mkdir -p data/annotated data/crops data/frames data/videos
+
+# ── 6. Defaults ───────────────────────────────────────────────────────────────
+ENV MOCK_MODELS=false \
+    TESSERACT_CMD="" \
+    DATABASE_URL="sqlite:///./data/alpr.db" \
+    VEHICLE_MODEL_PATH="models/vehicle_detector.pt" \
+    PLATE_MODEL_PATH="models/plate_detector.pt"
+
+EXPOSE 8008
+CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8008"]

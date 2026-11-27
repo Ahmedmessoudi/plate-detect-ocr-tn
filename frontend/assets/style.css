@@ -1,0 +1,18 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Work+Sans:wght@300;400;500;600;700&display=swap');
+:root {
+  --color-primary:#2563EB; --color-accent:#EA580C; --color-background:#F8FAFC;
+  --color-foreground:#1E293B; --color-card:#FFFFFF; --color-border:#E2E8F0;
+  --color-destructive:#DC2626; --shadow-md:0 4px 6px rgba(15,23,42,.08);
+}
+html, body, [class*="css"] { font-family:"Work Sans", sans-serif; color:var(--color-foreground); }
+h1,h2,h3,h4 { font-family:"Outfit", sans-serif; }
+.block-container { max-width:1440px; padding-top:2rem; }
+.stButton>button { border-radius:8px; font-weight:600; cursor:pointer; }
+.stButton>button[kind="primary"] { background:var(--color-accent); border:1px solid var(--color-accent); color:#fff; }
+.alert-banner {
+  background:#FEF2F2; border:1px solid #FCA5A5; border-left:6px solid var(--color-destructive);
+  border-radius:10px; padding:16px; margin:12px 0; box-shadow:var(--shadow-md);
+}
+.alert-title { color:#991B1B; font-family:"Outfit",sans-serif; font-size:1.15rem; font-weight:700; margin-bottom:4px; }
+[role="alert"], button, a, input, [tabindex] { outline-offset:3px; }
+@media (prefers-reduced-motion: reduce) { * { transition:none!important; animation:none!important; } }
