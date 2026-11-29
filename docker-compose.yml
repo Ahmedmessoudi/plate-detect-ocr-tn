@@ -43,6 +43,7 @@ services:
       ALERT_SOUND_PATH: "/app/data/audio/Police Siren Sound Effect.mp3"
     volumes:
       - ./data/audio:/app/data/audio:ro     # sirène jouée lors d'une alerte
+      - ./data/name:/app/data/name:ro       # logo de l'application (en-tête)
     depends_on:
       backend:
         condition: service_healthy          # wait for backend health-check to pass
