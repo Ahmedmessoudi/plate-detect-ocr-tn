@@ -109,6 +109,78 @@ def serve_frame(job_id: str, name: str):
 jobs: dict[str, dict] = {}
 
 
+def _plate_rank(reading: dict) -> tuple:
+    # Une lecture issue de YOLO prime sur le rattrapage, puis format valide, puis confiance.
+    return (reading["source"] == "yolo", reading["valid_format"], reading["confidence"])
+
+
+def _collect_plates(vehicles: list[dict], plates_by_text: dict[str, dict], timecode: str,
+                    timecode_seconds: float, frame_url: str) -> list[dict]:
+    """Lectures OCR d'une frame : détail par plaque pour la frame + agrégat sur toute la vidéo.
+
+    - Sur la frame, une plaque lue plusieurs fois (boîtes véhicule qui se chevauchent) n'apparaît
+      qu'une fois, avec sa meilleure lecture.
+    - ``plates_by_text`` (clé = texte normalisé) garde la meilleure lecture de chaque plaque,
+      le nombre de frames où elle apparaît et ses premier / dernier timecodes.
+    Renvoie le détail des plaques lues sur cette frame (texte, confiance, recadrage…).
+    """
+    best_on_frame: dict[str, dict] = {}
+    for vehicle in vehicles:
+        plate = vehicle.get("plate") or {}
+        ocr = plate.get("ocr") or {}
+        text = ocr.get("text") or ""
+        if not text:
+            continue
+        match = vehicle.get("match") or plate.get("match") or {}
+        is_suspect = vehicle.get("status") == "suspect" or bool(match.get("is_suspect"))
+        reading = {
+            "text": text,
+            "raw_text": ocr.get("raw_text", ""),
+            "confidence": float(ocr.get("confidence") or 0.0),
+            "valid_format": bool(ocr.get("valid_format")),
+            "matched_profile": ocr.get("matched_profile"),
+            "variant": ocr.get("variant"),
+            "vehicle_class": vehicle.get("class"),
+            "status": vehicle.get("status"),
+            "source": "rattrapage" if vehicle.get("mode") == "scene_recovery" else "yolo",
+            "crop_url": plate.get("crop_url"),
+            "suspect": is_suspect,
+            "matched_plate": match.get("matched_plate") if is_suspect else None,
+            "severity": match.get("severity") if is_suspect else None,
+        }
+        current = best_on_frame.get(text)
+        if current is None or _plate_rank(reading) > _plate_rank(current):
+            if current is not None and current["suspect"] and not reading["suspect"]:
+                reading.update(suspect=True, matched_plate=current["matched_plate"], severity=current["severity"])
+            best_on_frame[text] = reading
+        elif reading["suspect"] and not current["suspect"]:
+            current.update(suspect=True, matched_plate=reading["matched_plate"], severity=reading["severity"])
+
+    frame_plates = list(best_on_frame.values())
+    for reading in frame_plates:
+        text = reading["text"]
+        entry = plates_by_text.get(text)
+        if entry is None:
+            entry = plates_by_text[text] = {
+                **reading,
+                "frame_url": frame_url,
+                "best_timecode": timecode,
+                "occurrences": 0,
+                "first_timecode": timecode,
+                "first_seconds": timecode_seconds,
+                "last_timecode": timecode,
+            }
+        elif _plate_rank(reading) > _plate_rank(entry):
+            suspect_info = {k: entry[k] for k in ("suspect", "matched_plate", "severity")} if entry["suspect"] else {}
+            entry.update(reading, frame_url=frame_url, best_timecode=timecode)
+            entry.update(suspect_info)
+        if reading["suspect"] and not entry["suspect"]:
+            entry.update(suspect=True, matched_plate=reading["matched_plate"], severity=reading["severity"])
+        entry["occurrences"] += 1
+        entry["last_timecode"] = timecode
+    return frame_plates
+
+
 @router.post("/analyze/video")
 async def analyze_video(
     request: Request,
@@ -141,7 +213,8 @@ async def analyze_video(
         "result_url": None,
         "live_alerts": [],
         "timeline": [],
-        "sampled_frames": [],   # list of {timecode, frame_url, vehicles_count, has_suspect}
+        "sampled_frames": [],   # list of {timecode, frame_url, vehicles_count, has_suspect, plates}
+        "plates": [],           # plaques lues (OCR), regroupées par texte : meilleure lecture + occurrences
         "summary": {
             "total_frames_sampled": 0,
             "total_vehicles_detected": 0,
@@ -181,6 +254,7 @@ async def analyze_video(
 
             index = 0
             seen_alerts: set[str] = set()
+            plates_by_text: dict[str, dict] = {}
             sampled_count = 0
             vehicles_count = 0
             suspects_count = 0
@@ -213,12 +287,21 @@ async def analyze_video(
                     frame_url = f"/api/v1/files/frames/{job_id}/{frame_name}"
                     n_vehicles = len(result.get("vehicles", []))
                     has_suspect = any(v.get("status") == "suspect" for v in result.get("vehicles", []))
+                    frame_plates = _collect_plates(
+                        result.get("vehicles", []), plates_by_text, timecode_str, round(timecode_sec, 1), frame_url
+                    )
+                    jobs[job_id]["plates"] = sorted(
+                        plates_by_text.values(),
+                        key=lambda p: (p["source"] == "yolo", p["valid_format"], p["occurrences"], p["confidence"]),
+                        reverse=True,
+                    )
                     jobs[job_id]["sampled_frames"].append({
                         "timecode": timecode_str,
                         "frame_index": index,
                         "frame_url": frame_url,
                         "vehicles_count": n_vehicles,
                         "has_suspect": has_suspect,
+                        "plates": frame_plates,
                     })
 
                     # Only write annotated video if requested

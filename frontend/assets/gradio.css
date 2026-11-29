@@ -363,3 +363,84 @@ body, html {
   font-size: 0.92rem;
   margin-bottom: 0.25rem;
 }
+
+/* ── Recadrages de plaques & frames vidéo (lecture OCR par frame) ───────── */
+.plate-pair {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin: 0.4rem 0;
+}
+.plate-pair figure { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.plate-pair figcaption { font-size: 0.75rem; color: var(--cv-text-muted); font-weight: 600; }
+.plate-pair-arrow { font-size: 1.4rem; color: var(--cv-text-muted); }
+
+.plate-crop {
+  display: block;
+  height: 52px;
+  width: auto;
+  max-width: 180px;
+  object-fit: contain;
+  border-radius: 4px;
+  border: 1px solid var(--cv-border);
+  background: var(--cv-panel-soft);
+}
+.plate-crop-lg { height: 64px; max-width: 260px; }
+.plate-crop-empty {
+  width: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cv-text-muted);
+}
+
+.plate-display-sm {
+  font-size: 1.05rem;
+  padding: 0.2rem 0.6rem;
+  margin: 0;
+}
+
+.plate-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--cv-border);
+  border-radius: 6px;
+  background: var(--cv-panel-soft);
+  margin-bottom: 0.5rem;
+}
+.plate-row-suspect { border-color: #dc2626; box-shadow: inset 3px 0 0 #dc2626; }
+.plate-row-body { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.plate-row-meta { font-size: 0.82rem; color: var(--cv-text-muted); }
+
+.frame-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1rem;
+  align-items: start;
+}
+.frame-image {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid var(--cv-border);
+}
+.frame-plates { min-width: 0; }
+
+@media (max-width: 900px) {
+  .frame-grid { grid-template-columns: 1fr; }
+}
+
+/* Lecteur de la sirène d'alerte : invisible, ne prend aucune place */
+#alert-audio,
+.alert-audio {
+  position: absolute !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+}

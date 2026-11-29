@@ -1,4 +1,5 @@
 import json
+import re
 import time
 import uuid
 from datetime import datetime, timedelta
@@ -56,6 +57,9 @@ class ALPRPipeline:
         self.enhancement_cfg = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.exists() else {}
         with open("config.yaml", "r", encoding="utf-8") as handle:
             self.match_config = yaml.safe_load(handle)
+        # Le CRNN n'est entraîné que sur le format standard « série تونس numéro » :
+        # on ne valide alors que ce profil (pas de RS / ن ت / خ ت / CD / IT…).
+        self.allowed_profiles = {"tunisie_standard"} if settings.ocr_backend == "crnn" else None
 
     def run_image(
         self,
@@ -107,7 +111,7 @@ class ALPRPipeline:
                 total_plate_det_time += (time.perf_counter() - p_step)
 
                 # Morphological fallback if YOLO plate finds nothing
-                if not plates_direct:
+                if not plates_direct and settings.morphological_fallback:
                     candidates = find_morphological_plate_candidates(enhanced)
                     for mx1, my1, mx2, my2 in candidates:
                         cand_crop = enhanced[my1:my2, mx1:mx2]
@@ -134,14 +138,14 @@ class ALPRPipeline:
                     found_plate_areas.append(full_bbox)
 
                     e_step = time.perf_counter()
-                    image_variants = variants(plate_crop)
+                    image_variants = {"raw": plate_crop} if settings.ocr_backend == "crnn" else variants(plate_crop)
                     total_enhance_plate_time += (time.perf_counter() - e_step)
 
                     ocr_step = time.perf_counter()
                     best = None
                     for variant_name, variant_image in image_variants.items():
                         reading = self.registry.ocr.read(variant_image)
-                        candidate = postprocess(reading.raw_text, reading.chars, reading.confidence)
+                        candidate = postprocess(reading.raw_text, reading.chars, reading.confidence, self.allowed_profiles)
                         candidate["variant"] = variant_name
                         if best is None or (candidate["valid_format"], candidate["confidence"]) > (
                             best["valid_format"], best["confidence"]
@@ -197,7 +201,7 @@ class ALPRPipeline:
                     }
                     p_color = (40, 40, 225) if status == "suspect" else (240, 120, 20)
                     cv2.rectangle(annotated, (px1c, py1c), (px2c, py2c), p_color, 2)
-                    plate_label = f"PLAQUE: {ocr['text']}" if ocr['text'] else "PLAQUE"
+                    plate_label = f"PLAQUE: {format_plate_label(ocr['text'])}" if ocr['text'] else "PLAQUE"
                     labels.append((plate_label, (px1c, max(10, py1c - 26)), p_color))
 
                     vehicle_result = {
@@ -278,7 +282,7 @@ class ALPRPipeline:
                 total_plate_det_time += (time.perf_counter() - p_step)
 
                 # Fallback: if YOLO plate detector found 0 plates, check morphological candidates
-                if not plates:
+                if not plates and settings.morphological_fallback:
                     candidates = find_morphological_plate_candidates(original_crop)
                     for mx1, my1, mx2, my2 in candidates:
                         cand_crop = original_crop[my1:my2, mx1:mx2]
@@ -306,14 +310,14 @@ class ALPRPipeline:
 
                         # 3. Multi-variant enhancement & OCR
                         e_step = time.perf_counter()
-                        image_variants = variants(plate_crop)
+                        image_variants = {"raw": plate_crop} if settings.ocr_backend == "crnn" else variants(plate_crop)
                         total_enhance_plate_time += (time.perf_counter() - e_step)
 
                         ocr_step = time.perf_counter()
                         best = None
                         for variant_name, variant_image in image_variants.items():
                             reading = self.registry.ocr.read(variant_image)
-                            candidate = postprocess(reading.raw_text, reading.chars, reading.confidence)
+                            candidate = postprocess(reading.raw_text, reading.chars, reading.confidence, self.allowed_profiles)
                             candidate["variant"] = variant_name
                             if best is None or (candidate["valid_format"], candidate["confidence"]) > (
                                 best["valid_format"], best["confidence"]
@@ -371,7 +375,7 @@ class ALPRPipeline:
 
                         plate_box_color = (40, 40, 225) if status == "suspect" else (240, 120, 20)
                         cv2.rectangle(annotated, (full_bbox[0], full_bbox[1]), (full_bbox[2], full_bbox[3]), plate_box_color, 2)
-                        plate_label = f"PLAQUE: {ocr['text']}" if ocr['text'] else "PLAQUE"
+                        plate_label = f"PLAQUE: {format_plate_label(ocr['text'])}" if ocr['text'] else "PLAQUE"
                         labels.append((plate_label, (full_bbox[0], max(10, full_bbox[1] - 26)), plate_box_color))
 
                 vehicle_result = {
@@ -407,7 +411,9 @@ class ALPRPipeline:
             # ----------------------------------------------------
             # 5. GLOBAL SCENE RECOVERY (Catch plates missed by vehicle bbox)
             # ----------------------------------------------------
-            global_candidates = find_morphological_plate_candidates(image_bgr)
+            global_candidates = (
+                find_morphological_plate_candidates(image_bgr) if settings.morphological_fallback else []
+            )
             for gx1, gy1, gx2, gy2 in global_candidates:
                 # Check overlap with already detected plates
                 overlapping = False
@@ -423,7 +429,7 @@ class ALPRPipeline:
                 g_clean = "".join(c for c in g_reading.raw_text if c.isalnum() or "\u0600" <= c <= "\u06ff")
                 if len(g_clean) >= 4:
                     # Valid plate recovered!
-                    g_ocr = postprocess(g_reading.raw_text, g_reading.chars, g_reading.confidence)
+                    g_ocr = postprocess(g_reading.raw_text, g_reading.chars, g_reading.confidence, self.allowed_profiles)
                     g_status = "ok" if g_ocr["valid_format"] else "unreadable"
                     g_match = find_match(db, g_ocr["text"], g_ocr["confidence"], {
                         "fuzzy_max_distance": self.match_config.get("fuzzy_max_distance", 1),
@@ -453,12 +459,13 @@ class ALPRPipeline:
                         "status": g_status,
                         "plate": g_plate_result,
                         "match": g_match,
+                        "mode": "scene_recovery",  # plaque trouvée par le rattrapage morphologique, pas par YOLO
                     }
                     vehicle_results.append(g_veh_result)
 
                     p_color = (40, 40, 225) if g_status == "suspect" else (240, 120, 20)
                     cv2.rectangle(annotated, (gx1, gy1), (gx2, gy2), p_color, 2)
-                    labels.append((f"PLAQUE: {g_ocr['text']}", (gx1, max(10, gy1 - 26)), p_color))
+                    labels.append((f"PLAQUE: {format_plate_label(g_ocr['text'])}", (gx1, max(10, gy1 - 26)), p_color))
 
             db.commit()
 
@@ -483,6 +490,20 @@ class ALPRPipeline:
         if return_image:
             payload["_annotated_bgr"] = annotated
         return payload
+
+
+_STD_PLATE = re.compile(r"^\s*(\d{1,3})\s*تونس\s*(\d{1,4})\s*$")
+# « تونس » déjà façonné (formes de présentation arabes) et écrit dans l'ordre visuel
+# gauche→droite : ﺲ ﻧ ﻮ ﺗ. Pillow sans libraqm ne gère ni le bidi ni la ligature.
+_TOUNES_VISUAL = "ﺲﻧﻮﺗ"
+
+
+def format_plate_label(text: str) -> str:
+    """Texte de plaque pour l'image annotée : « 153 تونس 8783 » comme sur la plaque."""
+    match = _STD_PLATE.match(text or "")
+    if not match:
+        return text
+    return f"{match.group(1)} {_TOUNES_VISUAL} {match.group(2)}"
 
 
 def _draw_labels(image: np.ndarray, labels: list[tuple[str, tuple[int, int], tuple[int, int, int]]]) -> np.ndarray:

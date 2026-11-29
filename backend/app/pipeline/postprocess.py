@@ -26,9 +26,18 @@ def normalize_text(raw: str) -> str:
     return _ALLOWED_PLATE_CHARS.sub("", cleaned)
 
 
-def postprocess(raw_text: str, chars: list[dict] | None = None, confidence: float = 0.0) -> dict:
+def postprocess(
+    raw_text: str,
+    chars: list[dict] | None = None,
+    confidence: float = 0.0,
+    allowed_profiles: set[str] | None = None,
+) -> dict:
+    """Normalise et valide un texte OCR. ``allowed_profiles`` restreint les profils testés
+    (ex. {"tunisie_standard"} avec le CRNN, entraîné uniquement sur ce format)."""
     normalized = normalize_text(raw_text)
     profiles = load_profiles()
+    if allowed_profiles is not None:
+        profiles = [p for p in profiles if p.get("name") in allowed_profiles]
     for profile in profiles:
         pattern = re.compile(profile["regex"])
         candidate = normalized

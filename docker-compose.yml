@@ -7,7 +7,7 @@ services:
       - "8008:8008"                         # match ALPR_API_URL port
     environment:
       MOCK_MODELS: ${MOCK_MODELS:-false}
-      OCR_BACKEND: ${OCR_BACKEND:-tesseract}
+      OCR_BACKEND: ${OCR_BACKEND:-crnn}
       TESSERACT_LANGUAGES: ${TESSERACT_LANGUAGES:-ara+eng}
       TESSERACT_CMD: ""                     # inside container, tesseract is on PATH
       DATABASE_URL: "sqlite:///./data/alpr.db"
@@ -40,6 +40,9 @@ services:
       ALPR_API_URL: "http://backend:8008"   # docker service name, NOT 127.0.0.1
       GRADIO_SERVER_NAME: "0.0.0.0"
       GRADIO_SERVER_PORT: "7860"
+      ALERT_SOUND_PATH: "/app/data/audio/Police Siren Sound Effect.mp3"
+    volumes:
+      - ./data/audio:/app/data/audio:ro     # sirène jouée lors d'une alerte
     depends_on:
       backend:
         condition: service_healthy          # wait for backend health-check to pass

@@ -1,11 +1,10 @@
 {
   "use_enhancement": true,
-  "imgsz": 640,
+  "imgsz": 960,
   "classes": [
     "car",
     "bus",
-    "van",
-    "others"
+    "van"
   ],
   "denoise": "bilateral",
   "auto_gamma": true,
