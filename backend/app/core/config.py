@@ -12,11 +12,14 @@ class Settings(BaseSettings):
     vehicle_model_path: str = "models/vehicle_detector.pt"
     plate_model_path: str = "models/plate_detector.pt"
     enhancement_config_path: str = "models/enhancement_config.json"
-    ocr_backend: str = "tesseract"
+    ocr_backend: str = "crnn"  # crnn (ONNX, format standard تونس) | tesseract | mock
     tesseract_languages: str = "ara+eng"
     tesseract_cmd: str = ""
     vehicle_conf: float = 0.35
     plate_conf: float = 0.30
+    # Détecteur morphologique (Sobel + Otsu) en secours de YOLO. Désactivé : seules les plaques
+    # trouvées par le détecteur YOLO sont encadrées, lues par OCR et affichées.
+    morphological_fallback: bool = False
     max_upload_mb: int = 20
     max_concurrent_inferences: int = 1
     alert_cooldown_seconds: int = 60

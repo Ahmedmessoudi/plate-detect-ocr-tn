@@ -20,6 +20,7 @@ pip-delete-this-directory.txt
 
 # ── Virtual environments ────────────────────────────────────────────────────────
 .venv/
+.venv-frontend/
 venv/
 env/
 ENV/
@@ -81,5 +82,4 @@ desktop.ini
 # (compose files and Dockerfiles ARE committed)
 
 # ── Misc generated files ────────────────────────────────────────────────────────
-_patch_ui.py
 *.log

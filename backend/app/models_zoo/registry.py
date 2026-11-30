@@ -1,3 +1,5 @@
+import os
+
 import numpy as np
 
 from backend.app.core.config import settings
@@ -170,6 +172,26 @@ class TesseractOCR(BaseOCR):
         return "".join(tokens), weighted_confidence / total_characters if total_characters else 0.0
 
 
+class CRNNOCR(BaseOCR):
+    """CRNN (ONNX) pour plaques standard 'serie T numero', avec repli optionnel (ex. Tesseract)."""
+
+    def __init__(self, onnx_path: str, charset_path: str, fallback: BaseOCR | None = None):
+        from backend.app.models_zoo.crnn_ocr import CRNNReader
+
+        self.reader = CRNNReader(onnx_path, charset_path)
+        self.fallback = fallback
+
+    def read(self, image: np.ndarray) -> OCRResult:
+        if image is None or image.size == 0:
+            return OCRResult("", 0.0, [])
+        result = self.reader.read(image)
+        if not result["format_valid"] and self.fallback is not None:
+            return self.fallback.read(image)
+        text = result["arabic"] if result["code"] else ""
+        confidence = result["confidence"]
+        return OCRResult(text, confidence, [{"c": c, "conf": confidence} for c in text if c != " "])
+
+
 class ModelRegistry:
     def __init__(self):
         self.load_error: str | None = None
@@ -199,6 +221,16 @@ class ModelRegistry:
             return MockOCR()
         if settings.ocr_backend == "tesseract":
             return TesseractOCR(settings.tesseract_languages, settings.tesseract_cmd)
+        if settings.ocr_backend == "crnn":
+            try:
+                fallback = TesseractOCR(settings.tesseract_languages, settings.tesseract_cmd)
+            except Exception:
+                fallback = None
+            return CRNNOCR(
+                os.getenv("CRNN_ONNX_PATH", "models/ocr/crnn_plates.onnx"),
+                os.getenv("CRNN_CHARSET_PATH", "models/ocr/charset.txt"),
+                fallback,
+            )
         return ModelRegistry._unsupported_ocr(settings.ocr_backend)
 
     @staticmethod
