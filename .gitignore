@@ -84,6 +84,6 @@ desktop.ini
 # ── Misc generated files ────────────────────────────────────────────────────────
 *.log
 
-#skills
-.github/
-.claude/
+# Agent skills
+.github/skills/
+.claude/skills/
